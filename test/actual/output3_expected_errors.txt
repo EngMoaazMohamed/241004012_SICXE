@@ -1,0 +1,18 @@
+test/actual/input3.asm:4: error: duplicate label 'DUP'
+test/actual/input3.asm:5: error: invalid operation 'FOO'
+test/actual/input3.asm:6: error: undefined symbol 'MISSING'
+test/actual/input3.asm:7: error: invalid operand 'ALPHA,Y' (only ,X indexing is supported)
+test/actual/input3.asm:8: error: SIC/XE addressing '#' is not supported
+test/actual/input3.asm:9: error: invalid register 'Q'
+test/actual/input3.asm:10: error: RSUB takes no operand
+test/actual/input3.asm:11: error: LDA requires an operand
+test/actual/input3.asm:12: error: WORD value 16777216 does not fit in 3 bytes
+test/actual/input3.asm:13: error: X constant has an odd number of hex digits
+test/actual/input3.asm:14: error: non-hex digit in X constant
+test/actual/input3.asm:15: error: unterminated quoted constant
+test/actual/input3.asm:16: error: malformed BYTE constant Z'AB'
+test/actual/input3.asm:17: error: RESW count must not be negative
+test/actual/input3.asm:18: error: RESB requires a decimal integer operand
+test/actual/input3.asm:19: error: address overflow: program exceeds 7FFF
+test/actual/input3.asm:20: error: undefined symbol 'NOWHERE' in END
+Assembly FAILED: 17 error(s). No object file written.

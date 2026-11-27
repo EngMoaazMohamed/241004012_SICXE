@@ -1,0 +1,3 @@
+test/dev6_negative_res.asm:3: error: RESB count must not be negative
+test/dev6_negative_res.asm:4: error: RESW count must not be negative
+Assembly FAILED: 2 error(s). No object file written.
