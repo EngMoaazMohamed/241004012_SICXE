@@ -3,50 +3,81 @@
 Two-pass SIC assembler, command-line only.
 
 ## Language / version
-Python 3.8+ (tested 3.12), standard library only.
+
+Python 3.8+ (tested with Python 3.12), using only the standard library.
 
 ## Run file
+
 `src/main.py`
 
+```text
+python3 src/main.py test/actual/input1.asm -o test/actual/output1.obj
 ```
-python src/main.py test/actual/input1.asm -o test/actual/output1.obj
-```
-Without `-o`, output goes next to the input as `<name>.obj`. Exit code 0 = success, 1 = assembly errors (no object file is written), 2 = unreadable input.
+
+Without `-o`, the output is written next to the input as `<name>.obj`.
+
+Exit codes:
+
+- `0` - successful assembly
+- `1` - assembly errors; no object file is written
+- `2` - unreadable input file
 
 ## Run tests
-```
-python test/run_tests.py
+
+```text
+python3 test/run_tests.py
 ```
 
 ## Source format
-Free-form: a label starts in column 1; operation and operand are separated by whitespace; a line starting with `.` is a comment; text after the operand is a comment. `,X` may be written `BUF,X` or `BUF, X`. Mnemonics/directives are case-insensitive; symbols are case-sensitive.
+
+The assembler uses free-form source lines:
+
+- A label starts in column 1.
+- The operation and operand are separated by whitespace.
+- A line beginning with `.` is a comment.
+- Text after the operand is treated as a comment.
+- Indexed operands may be written as `BUF,X` or `BUF, X`.
+- Mnemonics and directives are case-insensitive.
+- Symbols are case-sensitive.
 
 ## How the passes work
-- **Pass 1:** parses each line, checks the operation against OPTAB/directives, builds SYMTAB from labels, advances LOCCTR (3 per instruction, 2 for CLEAR, BYTE length, RESB n, RESW 3n), reports duplicate labels, invalid operations, malformed constants and address overflow past 7FFF. Computes program length.
-- **Pass 2:** resolves operands from the completed SYMTAB, encodes opcode + x bit (+8000) + 15-bit address, CLEAR, RSUB, WORD, BYTE, and builds H/T/E records. T records hold up to 30 bytes and are closed on a gap (RESB/RESW) or when the next item would not fit; a BYTE longer than 30 bytes is split.
+
+- **Pass 1:** Parses each line, validates operations against OPTAB and directives, builds SYMTAB from labels, advances LOCCTR, reports duplicate labels and invalid operations, validates constants, checks address overflow, and computes program length.
+
+- **Pass 2:** Resolves forward references using the completed SYMTAB, encodes instructions and initialized data, handles indexed operands, `CLEAR`, and `RSUB`, and generates H/T/E object records. Text records contain at most 30 contiguous bytes and are split at memory gaps or when the next item would exceed 30 bytes. Long `BYTE` constants are split across text records.
 
 ## Decisions
-- WORD accepts -8388608 .. 16777215 (two's complement for negatives).
-- RESB/RESW counts must be >= 0 (zero reserves nothing); negative is an error.
-- The START label is added to SYMTAB, so `END <program name>` works.
-- Statements after END are ignored with a warning.
-- Output is only written if there are zero errors.
+
+- `WORD` accepts values from `-8388608` through `16777215`, using two's-complement encoding for negative values.
+- `RESB` and `RESW` accept counts greater than or equal to zero. A zero count reserves no space; negative counts are errors.
+- The label on `START` is added to SYMTAB, so `END <program name>` works.
+- Statements after `END` are ignored with a warning.
+- Output is written only when there are zero assembly errors.
 
 ## Tests
+
 | File | Covers |
 |---|---|
-| test/dev1_guide_example.asm | guide example (exact expected output from the guide) |
-| test/dev2_indexed_clear.asm | ,X forms, CLEAR, RSUB with comment |
-| test/dev3_text_split.asm | 30-byte split, gap after RESB, long BYTE |
-| test/dev4_odd_hex.asm | malformed X constants |
-| test/dev5_start_label_res0.asm | `END` naming the START label, RESB 0 / RESW 0 |
-| test/dev6_negative_res.asm | negative RESB/RESW rejected |
-| test/actual/input1.asm | full program, all instruction groups, directives |
-| test/actual/input2.asm | boundaries: no START, END w/o operand, WORD min/max, memory full to 7FFF |
-| test/actual/input3.asm | 17 invalid-input diagnostics |
+| `test/dev1_guide_example.asm` | Guide example and expected object output |
+| `test/dev2_indexed_clear.asm` | Indexed operands, `CLEAR`, and `RSUB` with comments |
+| `test/dev3_text_split.asm` | 30-byte text-record limit, memory gaps, and long `BYTE` values |
+| `test/dev4_odd_hex.asm` | Malformed hexadecimal constants |
+| `test/dev5_start_label_res0.asm` | `END` naming the `START` label, `RESB 0`, and `RESW 0` |
+| `test/dev6_negative_res.asm` | Rejection of negative `RESB` and `RESW` counts |
+| `test/actual/input1.asm` | Full successful program covering instructions and directives |
+| `test/actual/input2.asm` | Boundary cases, omitted `START`, omitted `END` operand, minimum and maximum words |
+| `test/actual/input3.asm` | Invalid-input diagnostics |
 
 ## Evidence
+
 - Screenshots: [run1](screenshot/run1.png), [run2](screenshot/run2.png), [run3](screenshot/run3.png), [run4](screenshot/run4.png)
-- Test outputs: [output1.obj](test/actual/output1.obj), [output2.obj](test/actual/output2.obj), [output3 errors](test/actual/output3_expected_errors.txt)
+- Test outputs: [output1.obj](test/actual/output1.obj), [output2.obj](test/actual/output2.obj), [expected errors](test/actual/output3_expected_errors.txt)
 - Test runner: [test/run_tests.py](test/run_tests.py)
-- Key commits: see `git log` (add links to your key commits here)
+
+## Key commits
+
+- [Repository setup](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/63a7eca)
+- [Assembler core](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/781a6da)
+- [Indexed and CLEAR tests](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/64f0ba4)
+- [Text-record splitting test](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/eae8929)
+- [Final samples and regression tests](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/91f906b)
