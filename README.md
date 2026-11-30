@@ -8,7 +8,7 @@ Python 3.8+ (tested with Python 3.12), using only the standard library.
 
 ## Run file
 
-`src/main.py`
+[`src/main.py`](src/main.py)
 
 ```text
 python3 src/main.py test/actual/input1.asm -o test/actual/output1.obj
@@ -80,4 +80,6 @@ The assembler uses free-form source lines:
 - [Assembler core](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/781a6da)
 - [Indexed and CLEAR tests](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/64f0ba4)
 - [Text-record splitting test](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/eae8929)
+- [Malformed constant error test](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/7a17f98)
 - [Final samples and regression tests](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/91f906b)
+- [CLI screenshots and documentation](https://github.com/EngMoaazMohamed/241004012_SICXE/commit/6ff447a)
